@@ -8,13 +8,38 @@
   Объект после манипуляций следует вернуть в качестве результата работы функции.
 */
 export function personUpdate(data) {
+    if (data.gender === 'female') {
+        delete data.age;
+    } else if (data.gender === 'male' && !('income' in data)) {
+        data.income = 100000;
+    }
+
+    return data;
 }
 
 /*
   В функцию objectFieldsList приходят три объекта с различными полями, список которых заранее неизвестен.
   Верните список названий этих полей в алфавитном порядке в виде массива строк.
 */
-export function objectFieldsList(obj1, obj2, obj3) {
+export function objectFieldsList(obj1 = {}, obj2 = {}, obj3 = {}) {
+    return Object.keys({ ...obj1, ...obj2, ...obj3 }).sort();
+}
+
+function deepClone(value) {
+    if (value === null || typeof value !== 'object') {
+        return value;
+    }
+
+    if (Array.isArray(value)) {
+        return value.map(deepClone);
+    }
+
+    const cloned = {};
+    for (const key of Object.keys(value)) {
+        cloned[key] = deepClone(value[key]);
+    }
+
+    return cloned;
 }
 
 /*
@@ -23,4 +48,13 @@ export function objectFieldsList(obj1, obj2, obj3) {
   Количество клонов - count.
 */
 export function objectClone(obj, count) {
+    const result = [];
+
+    for (let i = 0; i < count; i++) {
+        const clone = deepClone(obj);
+        clone.id = i;
+        result.push(clone);
+    }
+
+    return result;
 }
